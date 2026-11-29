@@ -144,6 +144,15 @@ def _enumerate_lectures(client: ICourseClient, db: Database,
         except Exception:
             reporter.course_enumeration_error(course_id)
             traceback.print_exc()
+
+    # 按课次日期从最近往前面倒序处理，确保最新几周的课程优先总结与推送
+    out.sort(
+        key=lambda item: (
+            item[2].get("date", ""),
+            int(item[2]["sub_id"]) if str(item[2].get("sub_id", "")).isdigit() else 0,
+        ),
+        reverse=True,
+    )
     return out
 
 
